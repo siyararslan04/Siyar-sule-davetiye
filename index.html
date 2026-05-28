@@ -1,0 +1,540 @@
+```html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Şiyar & Şule - Positano'da Evleniyoruz</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Great Vibes (Script), Cormorant Garamond (Serif), Montserrat (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Yazı tipi yapılandırması */
+        .font-script { font-family: 'Great Vibes', cursive; }
+        .font-serif-luxury { font-family: 'Cormorant Garamond', serif; }
+        .font-sans-clean { font-family: 'Montserrat', sans-serif; }
+
+        /* Mühür açılmadan önce sayfa kaydırmasını kilitler */
+        body.sealed {
+            overflow: hidden;
+        }
+
+        /* Mum mühür hafif nabız animasyonu */
+        @keyframes sealPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 10px 25px rgba(0,0,0,0.35), inset 0 0 15px rgba(0,0,0,0.5); }
+            50% { transform: scale(1.04); box-shadow: 0 15px 35px rgba(212,175,55,0.35), inset 0 0 15px rgba(0,0,0,0.5); }
+        }
+        .wax-seal {
+            animation: sealPulse 3s infinite ease-in-out;
+            cursor: pointer;
+            transition: all 0.5s ease-in-out;
+            border-radius: 48% 52% 45% 55% / 50% 48% 52% 50%;
+            background: linear-gradient(135deg, #6b1d2f 0%, #4c0519 100%);
+        }
+        .wax-seal:hover {
+            transform: scale(1.08) rotate(3deg);
+        }
+
+        /* Şeffaf buzlu cam görünümlü aydınger zarf kapakları */
+        .envelope-top { 
+            transition: transform 1.6s cubic-bezier(0.77, 0, 0.175, 1); 
+            background: rgba(255, 240, 242, 0.18);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .envelope-bottom { 
+            transition: transform 1.6s cubic-bezier(0.77, 0, 0.175, 1); 
+            background: rgba(255, 240, 242, 0.18);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        
+        /* Zarfın açılma animasyon sınıfları */
+        .opened .envelope-top { transform: translateY(-100%); }
+        .opened .envelope-bottom { transform: translateY(100%); }
+        .opened .wax-seal-wrapper {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0.3) rotate(-30deg);
+            transition: all 1.2s ease-in-out;
+        }
+
+        /* Güneş ve deniz odaklı yüksek çözünürlüklü Positano gün batımı görseli */
+        .positano-bg {
+            background-image: linear-gradient(to bottom, rgba(44, 2, 13, 0.1) 0%, rgba(107, 29, 47, 0.45) 45%, rgba(76, 5, 25, 0.88) 80%, rgba(44, 2, 13, 0.98) 100%), 
+                              url('https://images.unsplash.com/photo-1498503182468-3b51cbb6cb24?q=80&w=1920');
+            background-size: cover;
+            background-position: center center;
+            background-attachment: fixed;
+        }
+
+        /* Görsel üzerinde yazıların okunabilirliğini artıran gölge efekti */
+        .shadow-luxury {
+            text-shadow: 0 4px 14px rgba(0, 0, 0, 0.65), 0 2px 5px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Altın varak detay çerçevesi */
+        .gold-border {
+            border: 2px solid #D4AF37;
+            position: relative;
+        }
+        .gold-border::before {
+            content: '';
+            position: absolute;
+            top: 4px; left: 4px; right: 4px; bottom: 4px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            pointer-events: none;
+        }
+
+        /* Aşağı kaydırdıkça beliren elemanlar için temel geçiş stili */
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1.2s ease-out;
+        }
+        .reveal-item.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Gül yaprağı yağmuru için tam ekran kaplayan tuval */
+        #petalCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-[#2c020d] text-stone-100 overflow-x-hidden font-sans-clean select-none sealed">
+
+    <!-- Romantik Arka Plan Müziği -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Müzik Açma/Kapama Butonu -->
+    <div class="fixed top-4 right-4 z-50">
+        <button id="musicToggle" class="bg-[#4c0519]/80 border border-[#D4AF37]/50 hover:bg-[#6b1d2f]/95 transition-all p-3 rounded-full text-[#D4AF37] focus:outline-none shadow-lg" title="Müziği Başlat/Durdur">
+            <svg id="musicPlayIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+            </svg>
+            <svg id="musicPauseIcon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.75 5.25v13.5m-7.5-13.5v13.5" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- Dökülen Gül Yaprakları Tuvali -->
+    <canvas id="petalCanvas"></canvas>
+
+    <!-- ================= 1. GİRİŞ VE YARI ŞEFFAF MUM MÜHÜR EKRANI ================= -->
+    <div id="envelopeContainer" class="fixed inset-0 z-40 flex items-center justify-center overflow-hidden">
+        <!-- Üst Zarf Kapağı (Buzlu Aydınger Efekti) -->
+        <div class="envelope-top absolute top-0 left-0 w-full h-1/2 border-b border-white/10 flex items-end justify-center pb-8">
+            <div class="text-[#4c0519]/75 font-serif-luxury text-lg md:text-xl tracking-[0.3em] uppercase select-none">Davetlisiniz</div>
+        </div>
+        
+        <!-- Alt Zarf Kapağı -->
+        <div class="envelope-bottom absolute bottom-0 left-0 w-full h-1/2 border-t border-white/10 flex items-start justify-center pt-8">
+            <div class="text-[#4c0519]/75 font-serif-luxury text-sm tracking-widest select-none">Şiyar & Şule • 09.09.2027</div>
+        </div>
+
+        <!-- Mum Mühür Yapısı -->
+        <div class="wax-seal-wrapper absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 flex flex-col items-center transition-all duration-1000">
+            <div id="mainSeal" class="wax-seal w-32 h-32 md:w-36 md:h-36 border-2 border-[#D4AF37]/30 flex items-center justify-center relative active:scale-95 shadow-2xl">
+                <div class="absolute inset-2 rounded-full border border-[#D4AF37]/20 bg-transparent flex items-center justify-center">
+                    <div class="text-center">
+                        <span class="block text-[9px] text-[#D4AF37]/80 tracking-widest uppercase font-serif-luxury">AMORE</span>
+                        <span class="block text-2xl md:text-3xl text-[#D4AF37] font-script tracking-tight py-1">Ş & Ş</span>
+                        <div class="flex justify-center space-x-1">
+                            <span class="w-1.5 h-1.5 bg-[#D4AF37] rounded-full animate-ping"></span>
+                            <span class="w-1 h-1 bg-[#D4AF37] rounded-full"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="text-[#4c0519] font-serif-luxury text-base md:text-lg font-semibold mt-6 tracking-[0.2em] uppercase animate-pulse select-none">Mühre Dokunun</p>
+        </div>
+    </div>
+
+
+    <!-- ================= 2. ASIL DAVETİYE İÇERİĞİ ================= -->
+    <main id="mainContent" class="relative z-20 min-h-screen flex flex-col items-center justify-start positano-bg">
+        
+        <!-- Üst Giriş ve Karşılama Bölümü -->
+        <section class="text-center pt-28 pb-16 md:pt-40 md:pb-24 px-4 max-w-3xl mx-auto">
+            <span class="text-amber-300 uppercase tracking-[0.4em] text-xs md:text-sm font-bold mb-4 block shadow-luxury">Wedding Day</span>
+            <div class="w-20 h-[1.5px] bg-amber-400/50 mx-auto mb-8"></div>
+            
+            <h1 class="font-script text-7xl md:text-9xl text-white tracking-wide mb-6 shadow-luxury">
+                Şiyar <span class="font-serif-luxury font-light text-4xl md:text-6xl text-amber-300">&</span> Şule
+            </h1>
+            
+            <!-- Yazı Okunabilirliği İçin İnce Frosted-Glass Panel -->
+            <div class="bg-black/25 backdrop-blur-[4px] rounded-xl p-6 md:p-8 my-8 border border-white/10 shadow-xl max-w-2xl mx-auto">
+                <p class="font-serif-luxury text-xl md:text-3xl text-pink-50 italic leading-relaxed">
+                    "Aşkın, tarihin ve denizin buluştuğu rüya gibi bir İtalyan kıyısında, sonsuz mutluluğa adım atıyoruz. Bizimle bu özel günü paylaşmaya davetlisiniz."
+                </p>
+            </div>
+            
+            <p class="font-sans-clean text-sm md:text-lg text-amber-300 uppercase tracking-[0.3em] font-bold mt-4 shadow-luxury">Sizi Düğünümüze Bekliyoruz</p>
+        </section>
+
+        <!-- Tarih, Saat ve Mekan (Positano, İtalya) -->
+        <section class="w-full text-center px-4 mb-24 md:mb-32 reveal-item">
+            <div class="gold-border bg-white/90 backdrop-blur-md px-8 py-12 rounded-lg max-w-xl mx-auto shadow-2xl text-stone-900">
+                <p class="text-[#6b1d2f] uppercase tracking-widest text-xs font-bold mb-2">Davet Detayları</p>
+                <h3 class="font-serif-luxury text-3xl md:text-4xl text-[#4c0519] font-bold mb-4">09 Eylül 2027</h3>
+                <p class="text-stone-700 font-medium mb-6">Perşembe Günü Saat 17:00'de</p>
+                
+                <div class="w-full h-[1px] bg-gradient-to-r from-transparent via-[#6b1d2f]/30 to-transparent my-6"></div>
+                
+                <span class="inline-block bg-[#6b1d2f]/10 text-[#6b1d2f] text-xs uppercase px-3 py-1 rounded-full font-bold tracking-widest mb-3">Mekan</span>
+                <p class="text-[#4c0519] text-lg md:text-xl font-bold font-serif-luxury tracking-wide">Hotel Villa Franca Positano</p>
+                <p class="text-stone-600 text-xs md:text-sm mt-1">Viale Pasitea, Positano, Amalfi Kıyısı, İtalya</p>
+            </div>
+        </section>
+
+        <!-- ================= 3. GERİ SAYIM SAYACI ================= -->
+        <section class="w-full text-center mb-24 md:mb-36 px-4 reveal-item">
+            <h4 class="font-serif-luxury text-2xl md:text-3xl text-white mb-8 tracking-widest uppercase shadow-luxury">Mutluluğa Kalan Süre</h4>
+            
+            <div class="grid grid-cols-4 gap-2 md:gap-4 max-w-xl mx-auto">
+                <!-- Gün -->
+                <div class="bg-white/90 text-[#4c0519] border border-pink-200/50 p-3 md:p-6 rounded-lg backdrop-blur shadow-lg">
+                    <span id="days" class="block text-2xl md:text-5xl font-bold font-serif-luxury">00</span>
+                    <span class="text-[9px] md:text-xs text-stone-600 uppercase tracking-widest mt-1 block font-semibold font-sans-clean">Gün</span>
+                </div>
+                <!-- Saat -->
+                <div class="bg-white/90 text-[#4c0519] border border-pink-200/50 p-3 md:p-6 rounded-lg backdrop-blur shadow-lg">
+                    <span id="hours" class="block text-2xl md:text-5xl font-bold font-serif-luxury">00</span>
+                    <span class="text-[9px] md:text-xs text-stone-600 uppercase tracking-widest mt-1 block font-semibold font-sans-clean">Saat</span>
+                </div>
+                <!-- Dakika -->
+                <div class="bg-white/90 text-[#4c0519] border border-pink-200/50 p-3 md:p-6 rounded-lg backdrop-blur shadow-lg">
+                    <span id="minutes" class="block text-2xl md:text-5xl font-bold font-serif-luxury">00</span>
+                    <span class="text-[9px] md:text-xs text-stone-600 uppercase tracking-widest mt-1 block font-semibold font-sans-clean">Dakika</span>
+                </div>
+                <!-- Saniye -->
+                <div class="bg-white/90 text-[#4c0519] border border-pink-200/50 p-3 md:p-6 rounded-lg backdrop-blur shadow-lg">
+                    <span id="seconds" class="block text-2xl md:text-5xl font-bold font-serif-luxury">00</span>
+                    <span class="text-[9px] md:text-xs text-stone-600 uppercase tracking-widest mt-1 block font-semibold font-sans-clean">Saniye</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 4. PROGRAM AKIŞI ================= -->
+        <section class="w-full max-w-xl mx-auto mb-24 md:mb-36 px-4 reveal-item">
+            <h4 class="font-serif-luxury text-3xl md:text-4xl text-center text-white mb-12 tracking-widest uppercase shadow-luxury">Program Akışı</h4>
+            
+            <div class="relative border-l-2 border-[#D4AF37]/40 ml-4 md:ml-6 space-y-12">
+                <!-- 17.00 - Düğün Seramonisi -->
+                <div class="relative pl-8 md:pl-10 group">
+                    <span class="absolute -left-3.5 top-1.5 w-7 h-7 rounded-full bg-[#FFF0F2] border-2 border-[#D4AF37] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#6b1d2f]"></span>
+                    </span>
+                    <div class="bg-white/95 text-stone-900 p-5 rounded-lg border border-pink-200/50 backdrop-blur-sm transition-all group-hover:border-[#D4AF37]/50 shadow-md">
+                        <span class="inline-block text-[#6b1d2f] font-serif-luxury font-bold text-lg md:text-xl mb-1">17:00</span>
+                        <h5 class="text-[#4c0519] font-bold text-base md:text-lg mb-1">Düğün Seramonisi</h5>
+                        <p class="text-stone-600 text-xs md:text-sm">Deniz manzaralı terasta nikah merasimi ve karşılama.</p>
+                    </div>
+                </div>
+
+                <!-- 18.00 - Akşam Yemeği -->
+                <div class="relative pl-8 md:pl-10 group">
+                    <span class="absolute -left-3.5 top-1.5 w-7 h-7 rounded-full bg-[#FFF0F2] border-2 border-[#D4AF37] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#6b1d2f]"></span>
+                    </span>
+                    <div class="bg-white/95 text-stone-900 p-5 rounded-lg border border-pink-200/50 backdrop-blur-sm transition-all group-hover:border-[#D4AF37]/50 shadow-md">
+                        <span class="inline-block text-[#6b1d2f] font-serif-luxury font-bold text-lg md:text-xl mb-1">18:00</span>
+                        <h5 class="text-[#4c0519] font-bold text-base md:text-lg mb-1">Akşam Yemeği</h5>
+                        <p class="text-stone-600 text-xs md:text-sm">Geleneksel İtalyan lezzetlerinden oluşan özel düğün menüsü ziyafeti.</p>
+                    </div>
+                </div>
+
+                <!-- 19.00 - Kokteyl -->
+                <div class="relative pl-8 md:pl-10 group">
+                    <span class="absolute -left-3.5 top-1.5 w-7 h-7 rounded-full bg-[#FFF0F2] border-2 border-[#D4AF37] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#6b1d2f]"></span>
+                    </span>
+                    <div class="bg-white/95 text-stone-900 p-5 rounded-lg border border-pink-200/50 backdrop-blur-sm transition-all group-hover:border-[#D4AF37]/50 shadow-md">
+                        <span class="inline-block text-[#6b1d2f] font-serif-luxury font-bold text-lg md:text-xl mb-1">19:00</span>
+                        <h5 class="text-[#4c0519] font-bold text-base md:text-lg mb-1">Kokteyl</h5>
+                        <p class="text-stone-600 text-xs md:text-sm">Özel yapım kokteyller ve gün batımı eşliğinde kutlama.</p>
+                    </div>
+                </div>
+
+                <!-- 21.00 - After Parti -->
+                <div class="relative pl-8 md:pl-10 group">
+                    <span class="absolute -left-3.5 top-1.5 w-7 h-7 rounded-full bg-[#FFF0F2] border-2 border-[#D4AF37] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#6b1d2f]"></span>
+                    </span>
+                    <div class="bg-white/95 text-stone-900 p-5 rounded-lg border border-pink-200/50 backdrop-blur-sm transition-all group-hover:border-[#D4AF37]/50 shadow-md">
+                        <span class="inline-block text-[#6b1d2f] font-serif-luxury font-bold text-lg md:text-xl mb-1">21:00</span>
+                        <h5 class="text-[#4c0519] font-bold text-base md:text-lg mb-1">After Parti</h5>
+                        <p class="text-stone-600 text-xs md:text-sm">Gecenin ilerleyen saatlerine kadar kesintisiz müzik ve dans.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 5. KATILIM DURUMU (RSVP) ================= -->
+        <section class="w-full max-w-md mx-auto mb-20 px-4 text-center reveal-item">
+            <div class="gold-border bg-white/95 text-stone-900 p-8 rounded-lg shadow-2xl backdrop-blur-md">
+                <h4 class="font-serif-luxury text-2xl md:text-3xl text-[#4c0519] font-bold mb-3 uppercase tracking-wider">L.C.V.</h4>
+                <p class="text-stone-600 text-xs md:text-sm mb-6">Katılım durumunuzu bildirmeniz hazırlıklarımız için çok değerlidir.</p>
+                
+                <form id="rsvpForm" class="space-y-4 text-left">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-stone-500 font-bold mb-1 font-sans-clean">Adınız Soyadınız</label>
+                        <input type="text" id="rsvpName" required class="w-full bg-pink-50/50 border border-pink-100 focus:border-[#6b1d2f] p-3 rounded text-stone-950 outline-none transition-colors" placeholder="Örn. Ahmet Yılmaz">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-stone-500 font-bold mb-1 font-sans-clean">Kişi Sayısı</label>
+                        <select id="rsvpCount" class="w-full bg-pink-50/50 border border-pink-100 focus:border-[#6b1d2f] p-3 rounded text-stone-950 outline-none transition-colors">
+                            <option value="1">1 Kişi</option>
+                            <option value="2">2 Kişi</option>
+                            <option value="3">3 Kişi</option>
+                            <option value="4">4 Kişi veya Üzeri</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-[#6b1d2f] hover:bg-[#4c0519] transition-all text-white py-3 rounded font-semibold tracking-widest text-sm shadow-lg mt-4 uppercase font-sans-clean">Bilgileri Gönder</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="w-full text-center py-8 border-t border-[#FFF0F2]/10 text-pink-200/60 text-xs tracking-[0.2em] uppercase bg-[#4c0519]/95 backdrop-blur-md px-4 font-sans-clean">
+            © 2027 Şiyar & Şule • Positano • Sonsuz Bir Aşk Hikayesi
+        </footer>
+
+    </main>
+
+    <!-- Özel Bildirim Penceresi -->
+    <div id="customModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-white border border-[#D4AF37]/40 p-8 rounded-lg max-w-sm w-full mx-4 text-center shadow-2xl transform scale-95 transition-transform duration-300" id="modalCard">
+            <div class="w-16 h-16 bg-pink-50 border border-pink-200 rounded-full flex items-center justify-center mx-auto mb-4 text-[#6b1d2f]">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                </svg>
+            </div>
+            <h5 class="text-xl font-serif-luxury text-stone-900 font-bold mb-2">Sevgilerimizle</h5>
+            <p id="modalMessage" class="text-stone-600 text-sm mb-6">Cevabınız başarıyla kaydedildi.</p>
+            <button id="modalCloseBtn" class="bg-[#6b1d2f] hover:bg-[#4c0519] transition-all text-white px-6 py-2 rounded text-sm tracking-widest font-semibold uppercase">Tamam</button>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT KODLARI ================= -->
+    <script>
+        const body = document.body;
+        const envelopeContainer = document.getElementById('envelopeContainer');
+        const mainSeal = document.getElementById('mainSeal');
+        const bgMusic = document.getElementById('bgMusic');
+        const musicToggle = document.getElementById('musicToggle');
+        const musicPlayIcon = document.getElementById('musicPlayIcon');
+        const musicPauseIcon = document.getElementById('musicPauseIcon');
+
+        // Mühre Tıklayınca Açılış Efekti
+        mainSeal.addEventListener('click', () => {
+            envelopeContainer.classList.add('opened');
+            body.classList.remove('sealed');
+
+            // Müziği oynat
+            playAudioGracefully();
+
+            // Animasyon tamamlanınca zarfı tamamen DOM'da pasifleştir
+            setTimeout(() => {
+                envelopeContainer.style.display = 'none';
+                initRevealOnScroll();
+            }, 1600);
+        });
+
+        // Müzik Oynatma Fonksiyonu
+        function playAudioGracefully() {
+            bgMusic.play().then(() => {
+                musicPlayIcon.classList.add('hidden');
+                musicPauseIcon.classList.remove('hidden');
+            }).catch(error => {
+                console.log("Müzik otomatik oynatma engeline takıldı. Manuel kontrol aktif.");
+            });
+        }
+
+        // Müzik Kontrol Butonu
+        musicToggle.addEventListener('click', () => {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                musicPlayIcon.classList.add('hidden');
+                musicPauseIcon.classList.remove('hidden');
+            } else {
+                bgMusic.pause();
+                musicPlayIcon.classList.remove('hidden');
+                musicPauseIcon.classList.add('hidden');
+            }
+        });
+
+        // MUTLULUĞA KALAN SÜRE (09.09.2027 17:00)
+        const targetDate = new Date('September 9, 2027 17:00:00').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const difference = targetDate - now;
+
+            if (difference > 0) {
+                const d = Math.floor(difference / (1000 * 60 * 60 * 24));
+                const h = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const m = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                const s = Math.floor((difference % (1000 * 60)) / 1000);
+
+                document.getElementById('days').innerText = String(d).padStart(2, '0');
+                document.getElementById('hours').innerText = String(h).padStart(2, '0');
+                document.getElementById('minutes').innerText = String(m).padStart(2, '0');
+                document.getElementById('seconds').innerText = String(s).padStart(2, '0');
+            } else {
+                document.getElementById('days').innerText = "00";
+                document.getElementById('hours').innerText = "00";
+                document.getElementById('minutes').innerText = "00";
+                document.getElementById('seconds').innerText = "00";
+            }
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // GÜL YAPRAĞI YAĞMURU (Canvas API)
+        const canvas = document.getElementById('petalCanvas');
+        const ctx = canvas.getContext('2d');
+        let petalsArray = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Petal {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -canvas.height - 20;
+                this.size = Math.random() * 7 + 5;
+                this.speed = Math.random() * 1.0 + 0.5; // Ağır ve zarif süzülme
+                this.spin = Math.random() * 360;
+                this.spinSpeed = Math.random() * 1.0 - 0.5;
+                this.wind = Math.random() * 0.3 - 0.15;
+                this.colorType = Math.random() > 0.55 ? 'pink' : 'burgundy';
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.spin * Math.PI) / 180);
+
+                ctx.beginPath();
+                if (this.colorType === 'pink') {
+                    ctx.fillStyle = 'rgba(255, 182, 193, 0.65)';
+                } else {
+                    ctx.fillStyle = 'rgba(107, 29, 47, 0.75)';
+                }
+
+                ctx.ellipse(0, 0, this.size, this.size * 0.7, 0, 0, 2 * Math.PI);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            update() {
+                this.y += this.speed;
+                this.x += this.wind;
+                this.spin += this.spinSpeed;
+
+                if (this.y > canvas.height) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                    this.speed = Math.random() * 1.0 + 0.5;
+                }
+            }
+        }
+
+        function initPetals() {
+            petalsArray = [];
+            const petalCount = window.innerWidth < 768 ? 20 : 45;
+            for (let i = 0; i < petalCount; i++) {
+                petalsArray.push(new Petal());
+            }
+        }
+
+        function animatePetals() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < petalsArray.length; i++) {
+                petalsArray[i].update();
+                petalsArray[i].draw();
+            }
+            requestAnimationFrame(animatePetals);
+        }
+
+        initPetals();
+        animatePetals();
+
+        // SCROLL REVEAL (Kaydırınca Elemanların Belirmesi)
+        function initRevealOnScroll() {
+            const reveals = document.querySelectorAll('.reveal-item');
+            
+            function checkReveal() {
+                const triggerPoint = window.innerHeight * 0.88;
+                reveals.forEach(reveal => {
+                    const topOfElement = reveal.getBoundingClientRect().top;
+                    if (topOfElement < triggerPoint) {
+                        reveal.classList.add('active');
+                    }
+                });
+            }
+
+            window.addEventListener('scroll', checkReveal);
+            checkReveal();
+        }
+
+        // L.C.V. RSVP FORM YÖNETİMİ
+        const rsvpForm = document.getElementById('rsvpForm');
+        const customModal = document.getElementById('customModal');
+        const modalCard = document.getElementById('modalCard');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+        function showModal(message) {
+            modalMessage.innerText = message;
+            customModal.classList.remove('opacity-0', 'pointer-events-none');
+            customModal.classList.add('opacity-100');
+            modalCard.classList.remove('scale-95');
+            modalCard.classList.add('scale-100');
+        }
+
+        function closeModal() {
+            customModal.classList.add('opacity-0', 'pointer-events-none');
+            customModal.classList.remove('opacity-100');
+            modalCard.classList.add('scale-95');
+            modalCard.classList.remove('scale-100');
+        }
+
+        rsvpForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('rsvpName').value;
+            const count = document.getElementById('rsvpCount').value;
+
+            rsvpForm.reset();
+            showModal(`Sevgili ${name}, ${count} kişilik katılım durumunuz başarıyla kaydedilmiştir. Positano'da görüşmek üzere!`);
+        });
+
+        modalCloseBtn.addEventListener('click', closeModal);
+    </script>
+</body>
+</html>
+
+```
+
